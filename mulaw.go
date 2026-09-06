@@ -38,10 +38,8 @@ func MulawDecode(ulawByte byte) int16 {
 	sign := ulawByte & 0x80
 	exp := int((ulawByte >> 4) & 0x07)
 	mantissa := int(ulawByte & 0x0F)
-	// Reconstruct the magnitude
-	sample := (((2*mantissa + 1) << (uint(exp) + 3)) + mulawBias) - mulawBias
-	// Simplified: sample = (2*mantissa + 1) << (exp + 3)
-	sample = (2*mantissa + 1) << (uint(exp) + 3)
+	// Reconstruct the magnitude (G.711): t = ((mantissa << 3) + bias) << exp
+	sample := (((mantissa << 3) + mulawBias) << uint(exp)) - mulawBias
 	if sign != 0 {
 		return -int16(sample)
 	}
